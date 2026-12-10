@@ -1,1 +1,11 @@
-{ "projects": { "default": "ih-money" } }
+{
+  "projects": { "default": "ih-money" },
+  "targets": {
+    "ih-money": {
+      "hosting": {
+        "app": ["ih-money"],
+        "demo": ["woori-gagyebu-demo"]
+      }
+    }
+  }
+}

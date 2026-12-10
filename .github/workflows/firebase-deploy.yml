@@ -1,4 +1,6 @@
-# main에 합쳐지면 Firebase Hosting(ih-money.web.app)에 자동 배포한다.
+# main에 합쳐지면 Firebase Hosting에 자동 배포한다.
+#   app  → ih-money.web.app (실제 가계부)
+#   demo → woori-gagyebu-demo.web.app (친구에게 보여 줄 샘플, 실제 데이터와 연결 없음)
 # 필요한 GitHub 비밀값: FIREBASE_SERVICE_ACCOUNT_IH_MONEY
 #   (PC의 money 폴더에서 `firebase init hosting:github` 를 한 번 실행하면 자동으로 만들어 등록해 준다)
 name: Firebase 배포
@@ -16,14 +18,43 @@ concurrency:
   group: firebase-deploy
   cancel-in-progress: true
 
+env:
+  DEMO_SITE: woori-gagyebu-demo
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+
+      - name: 실제 가계부 배포 (ih-money.web.app)
+        uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IH_MONEY }}
           channelId: live
           projectId: ih-money
+          target: app
+
+      - name: 샘플 사이트 만들기 (처음 한 번만)
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IH_MONEY }}
+        run: |
+          key="$RUNNER_TEMP/sa.json"
+          printf '%s' "$SA" > "$key"
+          export GOOGLE_APPLICATION_CREDENTIALS="$key"
+          if npx -y firebase-tools@15 hosting:sites:list --project ih-money --json | grep -q "\"sites/$DEMO_SITE\""; then
+            echo "샘플 사이트가 이미 있어요: $DEMO_SITE"
+          else
+            npx -y firebase-tools@15 hosting:sites:create "$DEMO_SITE" --project ih-money --non-interactive
+          fi
+          rm -f "$key"
+
+      - name: 샘플 배포 (woori-gagyebu-demo.web.app)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IH_MONEY }}
+          channelId: live
+          projectId: ih-money
+          target: demo
