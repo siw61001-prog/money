@@ -1,7 +1,7 @@
 // 데모 모드(?demo=1)용 샘플 데이터. 실제 정보가 아닌 가상의 두 사람 가계부를 만든다.
 // 같은 날 같은 링크를 연 사람은 모두 같은 데이터를 보도록 날짜를 씨앗으로 한 난수를 쓴다.
 
-export const SAMPLE_MEMBERS = ['지훈', '수아'];
+export const SAMPLE_MEMBERS = ['로빈', '수현'];
 
 function rng(seed) {
   let a = seed >>> 0;
