@@ -1,10 +1,15 @@
 // 저장소 계층: Firebase(Firestore) 또는 데모(localStorage) 중 하나를 같은 인터페이스로 제공한다.
-import { firebaseConfig } from './firebase-config.js?v=20261210a';
-import { buildSample, SAMPLE_MEMBERS } from './sample.js?v=20261210a';
+import { firebaseConfig } from './firebase-config.js?v=20261210b';
+import { buildSample, SAMPLE_MEMBERS } from './sample.js?v=20261210b';
 
-// 주소에 ?demo=1 을 붙이면 실제 데이터 대신 이 브라우저의 데모 데이터(가상의 두 사람 샘플)로 연다
+// 샘플(가상의 두 사람) 가계부는 실제 주소와 따로 떨어진 샘플 전용 사이트에서만 연다.
+// 실제 주소(ih-money.web.app)에서는 ?demo=1 을 붙여도 샘플이 열리지 않는다. 내 PC(localhost)에서는 ?demo=1 로 시험할 수 있다.
 const params = new URLSearchParams(location.search);
-export const IS_DEMO = params.has('demo');
+const DEMO_SITE = 'woori-gagyebu-demo';
+const host = location.hostname;
+const onDemoSite = host === `${DEMO_SITE}.web.app` || host === `${DEMO_SITE}.firebaseapp.com`;
+const onLocal = host === 'localhost' || host === '127.0.0.1';
+export const IS_DEMO = onDemoSite || (onLocal && params.has('demo'));
 export const MEMBERS = IS_DEMO ? SAMPLE_MEMBERS : ['인원', '혜미'];
 
 export const DEFAULT_SETTINGS = {
