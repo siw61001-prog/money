@@ -26,6 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # 저장소 열쇠를 .git에 남기지 않는다
 
       - name: 실제 가계부 배포 (ih-money.web.app)
         uses: FirebaseExtended/action-hosting-deploy@v0
