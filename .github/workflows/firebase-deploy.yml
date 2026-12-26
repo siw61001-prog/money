@@ -45,7 +45,7 @@ jobs:
           key="$RUNNER_TEMP/sa.json"
           printf '%s' "$SA" > "$key"
           export GOOGLE_APPLICATION_CREDENTIALS="$key"
-          if npx -y firebase-tools@15 hosting:sites:list --project ih-money --json | grep -q "\"sites/$DEMO_SITE\""; then
+          if npx -y firebase-tools@15 hosting:sites:list --project ih-money --json | grep -q "sites/$DEMO_SITE\""; then
             echo "샘플 사이트가 이미 있어요: $DEMO_SITE"
           else
             npx -y firebase-tools@15 hosting:sites:create "$DEMO_SITE" --project ih-money --non-interactive
